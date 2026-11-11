@@ -60,7 +60,6 @@ vim.pack.add({
 	{ src = "https://github.com/aidancz/buvvers.nvim.git" },
 	-- orgmode
 	{ src = "https://github.com/nvim-orgmode/orgmode.git" },
-	{ src = "https://github.com/ChmaraX/herdr-nvim.git" },
 })
 
 -- vertical buffer tabs

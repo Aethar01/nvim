@@ -9,10 +9,6 @@
       "rev": "00f187c950e38b1116747271ec8037a8dc7a3f10",
       "src": "https://github.com/aidancz/buvvers.nvim.git"
     },
-    "herdr-nvim": {
-      "rev": "d2dd1899dd7b4ee36719e315e97f326b8aada171",
-      "src": "https://github.com/ChmaraX/herdr-nvim.git"
-    },
     "imgpreview.nvim": {
       "rev": "0d8d0285026608e8f0f77675d1a684ad53f31a0a",
       "src": "https://github.com/Aethar01/imgpreview.nvim.git"
