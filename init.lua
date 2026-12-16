@@ -66,6 +66,8 @@ vim.pack.add({
 	{ src = "https://github.com/aidancz/buvvers.nvim.git" },
 	-- orgmode
 	{ src = "https://github.com/nvim-orgmode/orgmode.git" },
+	-- projects
+	{ src = "https://github.com/Aethar01/cdp.nvim.git" },
 })
 
 -- vertical buffer tabs
@@ -213,6 +215,15 @@ vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
 vim.keymap.set("n", "<leader>Y", [["+Y]])
 vim.keymap.set({ "n", "v" }, "<leader>d", [["_d]])
 vim.keymap.set("n", "<leader>vc", ":e ~/.config/nvim/init.lua<CR>")
+
+-- cdp: pick a project in ~/Projects, cd into it and find a file
+local cdp = require("cdp")
+cdp.setup({
+	picker = pick.ui_select,
+	on_select = function() pick.builtin.files({ tool = "rg" }) end,
+	abbrev = true,
+})
+vim.keymap.set("n", "<leader>cdp", "<cmd>Cdp<CR>", { desc = "Open project" })
 
 -- quickfix list navigation
 vim.keymap.set("n", "<C-n>", ":cnext<CR>")

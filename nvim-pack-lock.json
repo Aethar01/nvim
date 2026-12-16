@@ -9,6 +9,10 @@
       "rev": "00f187c950e38b1116747271ec8037a8dc7a3f10",
       "src": "https://github.com/aidancz/buvvers.nvim.git"
     },
+    "cdp.nvim": {
+      "rev": "94019bd203a5802a767f4d8222ebb4c1e8457045",
+      "src": "https://github.com/Aethar01/cdp.nvim.git"
+    },
     "imgpreview.nvim": {
       "rev": "0d8d0285026608e8f0f77675d1a684ad53f31a0a",
       "src": "https://github.com/Aethar01/imgpreview.nvim.git"
