@@ -21,10 +21,6 @@
       "rev": "12ddd182d9efbdc848b540f16484a583d52da0fb",
       "src": "https://github.com/mason-org/mason.nvim.git"
     },
-    "mini.files": {
-      "rev": "bf671396edd8b462c98044376582bb3a2ce79a80",
-      "src": "https://github.com/nvim-mini/mini.files.git"
-    },
     "mini.indentscope": {
       "rev": "942bc13ccc624c825b086373b8bd6787b98245c8",
       "src": "https://github.com/nvim-mini/mini.indentscope"
@@ -56,6 +52,10 @@
     "nvim-treesitter": {
       "rev": "4916d6592ede8c07973490d9322f187e07dfefac",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter.git"
+    },
+    "oil-columns.nvim": {
+      "rev": "90eaf64b6b86f09e90131452ae662d666c506582",
+      "src": "https://github.com/Aethar01/oil-columns.nvim.git"
     },
     "oil.nvim": {
       "rev": "0fcc83805ad11cf714a949c98c605ed717e0b83e",
