@@ -63,7 +63,7 @@
     },
     "orgmode": {
       "rev": "f32a06d4b5399dad8bf0478c772bf6c513f02dcf",
-      "src": "https://github.com/nvim-orgmode/orgmode"
+      "src": "https://github.com/nvim-orgmode/orgmode.git"
     },
     "tiny-inline-diagnostic.nvim": {
       "rev": "147af4e49f51dd48f41972de26552872b8ba7b25",
