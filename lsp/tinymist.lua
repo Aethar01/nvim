@@ -41,11 +41,65 @@ local function create_tinymist_command(command_name, client, bufnr)
 	return run_tinymist_command, cmd_name, cmd_desc
 end
 
+-- Detect multi-file Makefile Typst projects (like ttrpg-project with Makefile + main.typ)
+local function detect_make_project(filepath)
+	if not filepath or filepath == "" then
+		return nil
+	end
+	local root = vim.fs.root(filepath, { "Makefile" })
+	if not root then
+		return nil
+	end
+	if vim.fn.filereadable(root .. "/main.typ") ~= 1 then
+		return nil
+	end
+	local rel = filepath:sub(#root + 2)
+	local target, pdf
+	if rel:match("^chapters/atlas/") or rel:match("^data/atlas%-") or rel == "editions/atlas.typ" then
+		target = "atlas-screen"
+		pdf = root .. "/build/TLB-II-atlas-screen.pdf"
+	elseif rel == "editions/complete.typ" then
+		target = "complete-screen"
+		pdf = root .. "/build/TLB-complete-screen.pdf"
+	elseif rel == "booklet.typ" then
+		target = "player"
+		pdf = root .. "/build/TLB-I-player-booklet-A4.pdf"
+	elseif rel:match("^theme/") or rel == "main.typ" then
+		target = "screen"
+		pdf = root .. "/build/TLB-I-player-screen.pdf"
+	else
+		target = "player-screen"
+		pdf = root .. "/build/TLB-I-player-screen.pdf"
+	end
+	return { root = root, target = target, pdf = pdf }
+end
+
+local running_builds = {}
+
+local function run_make_build(proj)
+	local key = proj.root .. ":" .. proj.target
+	if running_builds[key] then
+		running_builds[key]:kill("sigterm")
+		running_builds[key] = nil
+	end
+	running_builds[key] = vim.system(
+		{ "make", "-C", proj.root, proj.target },
+		{ text = true },
+		vim.schedule_wrap(function(obj)
+			running_builds[key] = nil
+			if obj.code ~= 0 and obj.signal == 0 then
+				local msg = (obj.stderr and obj.stderr ~= "" and obj.stderr) or obj.stdout or "Typst build failed"
+				vim.notify("make " .. proj.target .. " failed:\n" .. vim.trim(msg), vim.log.levels.ERROR)
+			end
+		end)
+	)
+end
+
 ---@type vim.lsp.Config
 return {
 	cmd = { 'tinymist' },
 	filetypes = { 'typst' },
-	root_markers = { '.git' },
+	root_markers = { 'Makefile', '.git' },
 	on_attach = function(client, bufnr)
 		for _, command in ipairs {
 			'tinymist.exportSvg',
@@ -72,7 +126,7 @@ return {
 				command = "tinymist.pinMain",
 				arguments = { vim.api.nvim_buf_get_name(0) },
 			}, { bufnr = bufnr })
-		end, { desc = "[T]inymist [P]in", noremap = true })
+		end, { desc = "[T]inymist [P]in", buffer = bufnr })
 
 		vim.keymap.set("n", "<leader>tu", function()
 			client:exec_cmd({
@@ -80,33 +134,49 @@ return {
 				command = "tinymist.pinMain",
 				arguments = { vim.v.null },
 			}, { bufnr = bufnr })
-		end, { desc = "[T]inymist [U]npin", noremap = true })
+		end, { desc = "[T]inymist [U]npin", buffer = bufnr })
 
-		-- Auto export on save
+		-- If inside a Makefile + main.typ project, point `:make` at the project root
+		local init_proj = detect_make_project(vim.api.nvim_buf_get_name(bufnr))
+		if init_proj then
+			vim.bo[bufnr].makeprg = "make -C " .. vim.fn.shellescape(init_proj.root)
+		end
+
+		-- Auto build/export on save
+		local build_group = vim.api.nvim_create_augroup("tinymist_auto_build_" .. bufnr, { clear = true })
 		vim.api.nvim_create_autocmd("BufWritePost", {
+			group = build_group,
 			buffer = bufnr,
 			callback = function()
-				client:exec_cmd({
-					title = "export",
-					command = "tinymist.exportPdf",
-					arguments = { vim.api.nvim_buf_get_name(bufnr) },
-				}, { bufnr = bufnr })
+				local filepath = vim.api.nvim_buf_get_name(bufnr)
+				local proj = detect_make_project(filepath)
+				if proj then
+					run_make_build(proj)
+				else
+					client:exec_cmd({
+						title = "export",
+						command = "tinymist.exportPdf",
+						arguments = { filepath },
+					}, { bufnr = bufnr })
+				end
 			end,
 		})
 
-		-- Open pdf
-		vim.api.nvim_create_user_command("OpenPdf", function()
+		-- Open pdf (opens the matching build/*.pdf in Makefile projects, or sibling .pdf otherwise)
+		vim.api.nvim_buf_create_user_command(bufnr, "OpenPdf", function()
 			local filepath = vim.api.nvim_buf_get_name(0)
-			if filepath:match("%.typ$") then
-				local pdf_path = filepath:gsub("%.typ$", ".pdf")
+			local proj = detect_make_project(filepath)
+			local pdf_path = proj and proj.pdf or (filepath:match("%.typ$") and filepath:gsub("%.typ$", ".pdf"))
+			if pdf_path then
 				vim.system({ "onon", pdf_path })
 			end
 		end, {})
 
-		vim.keymap.set("n", "<leader>p", ":OpenPdf<CR>")
+		vim.keymap.set("n", "<leader>p", ":OpenPdf<CR>", { buffer = bufnr, desc = "Open Typst PDF" })
 	end,
 
 	settings = {
 		formatterMode = "typstyle",
+		fontPaths = { "fonts" },
 	}
 }
