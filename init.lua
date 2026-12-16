@@ -38,12 +38,12 @@ vim.pack.add({
 	{ src = "https://github.com/nvim-mini/mini.snippets.git" },
 	{ src = "https://github.com/nvim-mini/mini.surround.git" },
 	{ src = "https://github.com/nvim-mini/mini.indentscope" },
-	{ src = "https://github.com/nvim-mini/mini.files.git" },
 	-- lsp
 	{ src = "https://github.com/neovim/nvim-lspconfig.git" },
 	{ src = "https://github.com/mason-org/mason.nvim.git" },
 	-- file management
 	{ src = "https://github.com/stevearc/oil.nvim.git" },
+	{ src = "https://github.com/Aethar01/oil-columns.nvim.git" },
 	{ src = "https://github.com/lambdalisue/vim-suda.git" },
 	-- misc
 	{ src = "https://github.com/mcauley-penney/visual-whitespace.nvim.git" },
@@ -96,21 +96,17 @@ oil.setup({
 	view_options = {
 		show_hidden = true,
 	},
+	float = {
+		preview_split = "right",
+	},
 	keymaps = {
 		[""] = { "actions.close", mode = "n" },
 	}
 })
-vim.keymap.set('n', '<leader>e', oil.open_float, { desc = "Open file browser in float" })
-vim.keymap.set('n', '<leader>E', oil.open, { desc = "Open file browser" })
--- lf-style: always show a preview of the entry under the cursor (dir contents or file)
-vim.api.nvim_create_autocmd("User", {
-	pattern = "OilEnter",
-	callback = vim.schedule_wrap(function(args)
-		if vim.api.nvim_get_current_buf() == args.data.buf and oil.get_cursor_entry() then
-			oil.open_preview({ vertical = true, split = "botright" })
-		end
-	end),
-})
+vim.keymap.set('n', '<leader>e', oil.open, { desc = "Open file browser" })
+vim.keymap.set('n', '<leader>E', oil.open_float, { desc = "Open file browser in float" })
+-- lf-style columns: parent | current | preview
+require("oil-columns").setup()
 
 -- lsp
 require("mason").setup()
@@ -188,17 +184,6 @@ require("mini.move").setup({
 })
 require("mini.snippets").setup()
 require("mini.surround").setup()
--- mini.files: column browser (lf-like), edit dirs as buffers, `=` to apply changes
-local files = require("mini.files")
-files.setup({
-	windows = { preview = true, width_preview = 50 },
-	options = { permanent_delete = false },
-})
-vim.keymap.set("n", "-", function()
-	local file = vim.api.nvim_buf_get_name(0)
-	files.open(vim.uv.fs_stat(file) and file or nil)
-end, { desc = "Open mini.files at current file" })
-vim.keymap.set("n", "_", function() files.open(vim.fn.getcwd()) end, { desc = "Open mini.files at cwd" })
 local is = require("mini.indentscope")
 is.setup({
 	symbol = '│',
