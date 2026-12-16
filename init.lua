@@ -100,6 +100,17 @@ oil.setup({
 vim.keymap.set('n', '<leader>e', oil.open_float, { desc = "Open file browser in float" })
 vim.keymap.set('n', '<leader>E', oil.open, { desc = "Open file browser" })
 
+-- noev: filetype, queries, language server and tree-sitter parser from the checkout
+local noev_dir = vim.fn.expand('~/Projects/noev')
+local has_noev = vim.fn.isdirectory(noev_dir) == 1
+if has_noev then
+	vim.opt.rtp:append(noev_dir .. '/editors/nvim')
+	vim.lsp.config('noev', {
+		cmd = { noev_dir .. '/target/release/noev', 'lsp' },
+	})
+	vim.lsp.enable('noev')
+end
+
 -- lsp
 require("mason").setup()
 
@@ -228,7 +239,19 @@ require("tiny-inline-diagnostic").setup({
 })
 
 -- treesitter
-require("nvim-treesitter").install({ 'rust', 'lua', 'python', 'markdown' })
+local ts_parsers = { 'rust', 'lua', 'python', 'markdown' }
+if has_noev then
+	vim.api.nvim_create_autocmd('User', {
+		pattern = 'TSUpdate',
+		callback = function()
+			require('nvim-treesitter.parsers').noev = {
+				install_info = { path = noev_dir .. '/editors/tree-sitter-noev' },
+			}
+		end,
+	})
+	table.insert(ts_parsers, 'noev')
+end
+require("nvim-treesitter").install(ts_parsers)
 
 -- nvim-orgmode
 require("orgmode").setup({
