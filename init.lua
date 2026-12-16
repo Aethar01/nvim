@@ -99,6 +99,26 @@ vim.keymap.set('n', '<leader>E', oil.open)
 
 -- lsp
 require("mason").setup()
+
+-- auto-install missing mason packages (e.g. on a fresh remote host),
+-- skipping any whose executable is already on $PATH (e.g. system clangd)
+local mason_ensure = {
+	"lua-language-server", "python-lsp-server", "tinymist", "rust-analyzer",
+	"fish-lsp", "clangd", "marksman",
+}
+local mason_registry = require("mason-registry")
+mason_registry.refresh(function()
+	for _, name in ipairs(mason_ensure) do
+		local ok, pkg = pcall(mason_registry.get_package, name)
+		if ok and not pkg:is_installed() then
+			local on_path = false
+			for exe in pairs(pkg.spec.bin or {}) do
+				if vim.fn.executable(exe) == 1 then on_path = true end
+			end
+			if not on_path then pkg:install() end
+		end
+	end
+end)
 vim.lsp.enable({
 	'lua_ls',
 	'pylsp',
@@ -106,7 +126,6 @@ vim.lsp.enable({
 	'tinymist',
 	'fish_lsp',
 	'clangd',
-	'ocamllsp',
 	'marksman',
 	'gopls',
 	'astro',
