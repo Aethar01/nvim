@@ -14,12 +14,16 @@
       "src": "https://github.com/Aethar01/cdp.nvim.git"
     },
     "imgpreview.nvim": {
-      "rev": "0d8d0285026608e8f0f77675d1a684ad53f31a0a",
+      "rev": "f8d6df1d5b24d79babeb26383e8a17335b5852bd",
       "src": "https://github.com/Aethar01/imgpreview.nvim.git"
     },
     "mason.nvim": {
       "rev": "12ddd182d9efbdc848b540f16484a583d52da0fb",
       "src": "https://github.com/mason-org/mason.nvim.git"
+    },
+    "mini.files": {
+      "rev": "bf671396edd8b462c98044376582bb3a2ce79a80",
+      "src": "https://github.com/nvim-mini/mini.files.git"
     },
     "mini.indentscope": {
       "rev": "942bc13ccc624c825b086373b8bd6787b98245c8",
