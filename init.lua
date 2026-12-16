@@ -205,11 +205,11 @@ vim.keymap.set("n", "<leader>Y", [["+Y]])
 vim.keymap.set({ "n", "v" }, "<leader>d", [["_d]])
 vim.keymap.set("n", "<leader>vc", ":e ~/.config/nvim/init.lua<CR>")
 
--- cdp: pick a project in ~/Projects, cd into it and find a file
+-- cdp: pick a project in ~/Projects, cd into it and open oil
 local cdp = require("cdp")
 cdp.setup({
 	picker = pick.ui_select,
-	on_select = function() pick.builtin.files({ tool = "rg" }) end,
+	on_select = function(path) oil.open(path) end,
 	abbrev = true,
 })
 vim.keymap.set("n", "<leader>cdp", "<cmd>Cdp<CR>", { desc = "Open project" })
