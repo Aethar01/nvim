@@ -15,9 +15,18 @@ vim.o.conceallevel = 2
 vim.o.concealcursor = 'nc'
 vim.o.modeline = true
 vim.g.mapleader = " "
+vim.g.maplocalleader = ","
 vim.g.have_nerd_font = true
 
-require('vim._core.ui2').enable()
+local has_ui2, ui2 = pcall(require, 'vim._core.ui2')
+if has_ui2 then
+	pcall(ui2.enable)
+end
+
+-- vimtex
+vim.g.vimtex_view_method = "general"
+vim.g.vimtex_view_general_viewer = "onon"
+vim.g.vimtex_view_general_options = "--unique @pdf"
 
 -- packages
 vim.pack.add({
@@ -42,9 +51,6 @@ vim.pack.add({
 	{ src = "https://github.com/lervag/vimtex.git" },
 	-- typst
 	{ src = "https://github.com/rachartier/tiny-inline-diagnostic.nvim.git" },
-	-- ai
-	-- { src = "https://github.com/supermaven-inc/supermaven-nvim.git" },
-	-- { src = "https://github.com/milanglacier/minuet-ai.nvim.git" },
 	-- cmp
 	{
 		src = "https://github.com/saghen/blink.cmp.git",
@@ -64,11 +70,10 @@ vim.pack.add({
 
 -- vertical buffer tabs
 local buvvers = require("buvvers")
-vim.keymap.set("n", "<leader>bl", buvvers.toggle)
-vim.keymap.set("n", "<C-j>", vim.cmd.bnext)
-vim.keymap.set("n", "<C-k>", vim.cmd.bprevious)
+vim.keymap.set("n", "<leader>bl", buvvers.toggle, { desc = "Toggle buffer list" })
+vim.keymap.set("n", "<C-j>", vim.cmd.bnext, { desc = "Next buffer" })
+vim.keymap.set("n", "<C-k>", vim.cmd.bprevious, { desc = "Previous buffer" })
 
--- vim.opt.runtimepath:prepend("/home/tex/Documents/Projects/imgpreview.nvim")
 -- imgpreview
 local imgpreview = require("imgpreview")
 imgpreview.setup()
@@ -89,13 +94,11 @@ oil.setup({
 		show_hidden = true,
 	},
 	keymaps = {
-		-- ["l"] = { "actions.select", mode = "n" },
-		-- ["h"] = { "actions.parent", mode = "n" },
 		[""] = { "actions.close", mode = "n" },
 	}
 })
-vim.keymap.set('n', '<leader>e', oil.open_float)
-vim.keymap.set('n', '<leader>E', oil.open)
+vim.keymap.set('n', '<leader>e', oil.open_float, { desc = "Open file browser in float" })
+vim.keymap.set('n', '<leader>E', oil.open, { desc = "Open file browser" })
 
 -- lsp
 require("mason").setup()
@@ -119,6 +122,9 @@ mason_registry.refresh(function()
 		end
 	end
 end)
+vim.lsp.config("*", {
+	capabilities = require("blink.cmp").get_lsp_capabilities(),
+})
 vim.lsp.enable({
 	'lua_ls',
 	'pylsp',
@@ -132,9 +138,9 @@ vim.lsp.enable({
 	'cssls',
 	'org',
 })
-vim.keymap.set("n", "<leader>lf", vim.lsp.buf.format)
-vim.keymap.set("n", "<leader>lc", vim.lsp.buf.code_action)
-vim.keymap.set("n", "gd", vim.lsp.buf.definition)
+vim.keymap.set("n", "<leader>lf", vim.lsp.buf.format, { desc = "Format buffer" })
+vim.keymap.set("n", "<leader>lc", vim.lsp.buf.code_action, { desc = "Code action" })
+vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
 
 -- mini
 local pick = require('mini.pick')
@@ -155,8 +161,8 @@ vim.keymap.set('n', '<leader>of', function()
 })
 end)
 vim.keymap.set('n', '<leader>g', function() pick.builtin.grep_live({ tool = 'rg' }) end)
-vim.keymap.set('n', '<leader>bb', pick.builtin.buffers)
-vim.keymap.set('n', '<leader>h', pick.builtin.help)
+vim.keymap.set('n', '<leader>bb', pick.builtin.buffers, { desc = "Find buffer" })
+vim.keymap.set('n', '<leader>h', pick.builtin.help, { desc = "Find help" })
 vim.api.nvim_set_hl(0, "MiniPickMatchCurrent", {
 	link = "Visual",
 })
@@ -188,10 +194,6 @@ require("blink.cmp").setup({
 
 -- misc
 vim.keymap.set('t', '<Esc>', [[<C-\><C-n>]], { noremap = true })
--- vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
--- vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
--- vim.keymap.set("v", "H", "<gv")
--- vim.keymap.set("v", "L", ">gv")
 vim.keymap.set("n", "<C-d>", "<C-d>zz")
 vim.keymap.set("n", "<C-u>", "<C-u>zz")
 vim.keymap.set("n", "n", "nzzzv")
@@ -205,14 +207,7 @@ vim.keymap.set("n", "<leader>vc", ":e ~/.config/nvim/init.lua<CR>")
 vim.keymap.set("n", "<C-n>", ":cnext<CR>")
 vim.keymap.set("n", "<C-p>", ":cprevious<CR>")
 
--- local pdf_viewer = "onon"
-
--- vimtex
-vim.g.maplocalleader = ","
-vim.g.vimtex_view_method = "general"
-vim.g.vimtex_view_general_viewer = "onon"
-vim.g.vimtex_view_general_options = "--unique @pdf"
-
+-- vimtex forward search
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "tex" },
   callback = function()
@@ -226,27 +221,6 @@ vim.api.nvim_create_autocmd("FileType", {
 
 -- suda
 vim.g.suda_smart_edit = 0
-
--- ai
--- require("supermaven-nvim").setup({
--- 	keymaps = {
--- 		accept_suggestion = "<C-l>",
--- 		clear_suggestion = "<C-h>",
--- 		accept_word = "<C-j>",
--- 	}
--- })
--- require('minuet').setup {
---     virtualtext = {
---         auto_trigger_ft = {},
---         keymap = {
---             accept = '<C-l>',
---             accept_line = '<C-j>',
---             prev = '<A-[>',
---             next = '<A-]>',
---             dismiss = '<C-h>',
---         },
---     },
--- }
 
 -- tiny-inline-diagnostic
 require("tiny-inline-diagnostic").setup({
@@ -308,39 +282,38 @@ vim.api.nvim_create_autocmd(
 
 
 -- Set writing options
-vim.api.nvim_create_autocmd("BufEnter", {
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "markdown", "tex", "typst", "org" },
 	callback = function()
-		local ft = vim.bo.filetype
-		local enabled = ft == "markdown" or ft == "tex" or ft == "typst" or ft == "org"
-		vim.opt_local.wrap = enabled
-		vim.opt_local.spell = enabled
-		vim.opt_local.linebreak = enabled
+		vim.opt_local.wrap = true
+		vim.opt_local.spell = true
+		vim.opt_local.linebreak = true
 	end,
 })
 
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = { "typst" },
 	callback = function()
-		vim.keymap.set("n", "<leader>mb", ":make<CR>")
+		vim.keymap.set("n", "<leader>mb", ":make<CR>", { buffer = true, desc = "Build Typst" })
 	end
 })
 
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = { "rust" },
 	callback = function()
-		vim.keymap.set("n", "<leader>mb", ":make b<CR>")
-		vim.keymap.set("n", "<leader>mr", ":make r<CR>")
-		vim.keymap.set("n", "<leader>mt", ":make t<CR>")
-		vim.keymap.set("n", "<leader>mc", ":make clean<CR>")
+		vim.keymap.set("n", "<leader>mb", ":make b<CR>", { buffer = true, desc = "Build Rust" })
+		vim.keymap.set("n", "<leader>mr", ":make r<CR>", { buffer = true, desc = "Run Rust" })
+		vim.keymap.set("n", "<leader>mt", ":make t<CR>", { buffer = true, desc = "Test Rust" })
+		vim.keymap.set("n", "<leader>mc", ":make clean<CR>", { buffer = true, desc = "Clean Rust" })
 	end
 })
 
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = { "python" },
 	callback = function()
-		vim.o.makeprg = "python"
 		vim.cmd("compiler pyunit")
-		vim.keymap.set("n", "<leader>mr", ":make %<CR>")
+		vim.bo.makeprg = "python"
+		vim.keymap.set("n", "<leader>mr", ":make %<CR>", { buffer = true, desc = "Run Python" })
 	end
 })
 
